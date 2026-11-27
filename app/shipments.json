@@ -1,0 +1,58 @@
+[
+    {
+        "id": 3932831,
+        "weight": 0.6,
+        "content": "glassware",
+        "status": "placed",
+        "destination": 10001
+    },
+    {
+        "id": 3932832,
+        "weight": 1.2,
+        "content": "wooden table",
+        "status": "in transit",
+        "destination": 90210
+    },
+    {
+        "id": 3932833,
+        "weight": 0.25,
+        "content": "medical supplies",
+        "status": "out for delivery",
+        "destination": 60614
+    },
+    {
+        "id": 3932834,
+        "weight": 4.8,
+        "content": "computer equipment",
+        "status": "delayed",
+        "destination": 33101
+    },
+    {
+        "id": 3932835,
+        "weight": 12.5,
+        "content": "furniture",
+        "status": "at sorting facility",
+        "destination": 73301
+    },
+    {
+        "id": 3932836,
+        "weight": 2.75,
+        "content": "books",
+        "status": "delivered",
+        "destination": 98101
+    },
+    {
+        "id": 3932837,
+        "weight": 0.45,
+        "content": "phone accessories",
+        "status": "placed",
+        "destination": 10002
+    },
+    {
+        "content": "pillow",
+        "weight": 0.5,
+        "destination": 124423,
+        "id": 3932838,
+        "status": "placed"
+    }
+]
