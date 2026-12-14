@@ -1,13 +1,9 @@
-from enum import Enum
+from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.database.models import ShipmentStatus
 
-class ShipmentStatus(str, Enum):
-    placed = 'placed'
-    in_transit = 'in transit'
-    delivered = 'delivered'
-    shipped = 'shipped'
 
 class ShipmentBase(BaseModel):
     content: str = Field(
@@ -22,10 +18,11 @@ class ShipmentBase(BaseModel):
 
 class ShipmentGet(ShipmentBase):    
     status: ShipmentStatus = Field(description='An enum value for the shipment status.')
-
+    estimated_delivery: datetime
 
 class ShipmentPost(ShipmentBase):
     pass
 
 class ShipmentUpdate(BaseModel):
-    status: ShipmentStatus = Field(description='An enum value for the shipment status.')
+    status: ShipmentStatus | None = Field(default=None, description='An enum value for the shipment status.')
+    estimated_delivery: datetime | None = Field(default=None)
