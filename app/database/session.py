@@ -13,13 +13,14 @@ engine = create_async_engine(
 
 async def create_db_tables():
     async with engine.begin() as conn:
-        from .models import Shipment
+        from .models import Shipment # noqa: F401
         await conn.run_sync(SQLModel.metadata.create_all)
 
 async def get_session():
-    async with sessionmaker(
+    async_session = sessionmaker(
         bind=engine, class_=AsyncSession, expire_on_commit=False
-    ) as session:
+    )
+    async with async_session() as session:
         yield session
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
