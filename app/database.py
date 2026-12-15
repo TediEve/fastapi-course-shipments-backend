@@ -85,5 +85,7 @@ def managed_db():
     shipments_db = ShipmentsDB()
     shipments_db.connect_to_db()
     shipments_db.create_table()
-    yield shipments_db
-    shipments_db.close()
+    try:
+        yield shipments_db
+    finally:
+        shipments_db.close()
