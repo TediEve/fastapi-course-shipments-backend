@@ -1,9 +1,6 @@
-from typing import Annotated
-
-from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
-from sqlmodel import Session, SQLModel
+from sqlmodel import SQLModel
 
 from app.config import settings
 
@@ -13,7 +10,7 @@ engine = create_async_engine(
 
 async def create_db_tables():
     async with engine.begin() as conn:
-        from .models import Shipment # noqa: F401
+        from app.api.schemas.shipments import ShipmentGet  # noqa: F401
         await conn.run_sync(SQLModel.metadata.create_all)
 
 async def get_session():
@@ -23,4 +20,3 @@ async def get_session():
     async with async_session() as session:
         yield session
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]

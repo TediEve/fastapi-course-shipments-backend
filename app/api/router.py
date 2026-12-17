@@ -1,70 +1,40 @@
-from datetime import datetime, timedelta, timezone
 
-from fastapi import status, APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 
+from app.api.dependencies import ShipmentServiceDep
 from app.api.schemas.shipments import ShipmentGet, ShipmentPost, ShipmentUpdate
-from app.database.models import Shipment, ShipmentStatus
-from app.database.session import SessionDep
+from app.database.models import Shipment
 
 router = APIRouter()
 
-@router.get("/shipment", response_model=Shipment)
-async def get_shipment(id: int, session: SessionDep):
-    shipment = await session.get(Shipment, id)
-    if shipment is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail="Shipment not found"
-        )
+@router.get("/shipment", response_model=ShipmentGet)
+async def get_shipment(id: int, service: ShipmentServiceDep) -> Shipment:
+    shipment = await service.get(id)
     return shipment
 
 
 @router.post("/shipment", response_model=None)
-async def post_shipment(shipment: ShipmentPost, session: SessionDep) -> dict[str, int]:
-    new_shipment = Shipment(
-        **shipment.model_dump(),
-        status=ShipmentStatus.placed,
-        estimated_delivery=datetime.now(timezone.utc) + timedelta(days=3),
-    )
-    session.add(new_shipment)
-    await session.commit()
-    await session.refresh(new_shipment)
+async def post_shipment(shipment: ShipmentPost, service: ShipmentServiceDep) -> Shipment:
+    new_shipment = await service.create(shipment)
     assert new_shipment.id is not None
-    return {"id": new_shipment.id}
+    return new_shipment
 
 
 
-@router.patch("/shipment", response_model=Shipment)
-async def patch_shipment(id: int, shipment_update: ShipmentUpdate, session: SessionDep):
+@router.patch("/shipment")
+async def patch_shipment(id: int, shipment_update: ShipmentUpdate, service: ShipmentServiceDep) -> Shipment:
     update = shipment_update.model_dump(exclude_none=True)
     if not update:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail='No data provided for update'
         )
-    shipment = await session.get(Shipment, id)
-    if shipment is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Shipment with id {id} not found",
-        )
-    shipment.sqlmodel_update(
-        update
-    )
-    session.add(shipment)
-    await session.commit()
-    session.refresh(shipment)
-    return shipment
+
+    return await service.update(id, update)
 
 
 @router.delete("/shipment")
-async def delete_shipment(id: int, session: SessionDep) -> dict[str, str]:
-    shipment = session.get(Shipment, id)
-    if shipment is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Shipment with id {id} not found",
-        )
-    await session.delete(await session.get(Shipment, id))
-    await session.commit()
+async def delete_shipment(id: int, service: ShipmentServiceDep) -> dict[str, str]:
+    await service.delete(id)
     return {"detail": f"Shipment with id #{id} is deleted!"}
 
